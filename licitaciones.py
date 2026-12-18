@@ -215,9 +215,35 @@ def lugar(a: dict) -> str:
     return "No indicado"
 
 
+PALABRAS_MENORES = {"Of", "The", "And", "For", "On", "In", "At", "To"}
+SIGLAS = {"Us": "US", "Usa": "USA", "Va": "VA", "Dod": "DoD", "Gsa": "GSA", "Nasa": "NASA",
+          "Faa": "FAA", "Usda": "USDA", "Tsa": "TSA", "Nps": "NPS", "Hq": "HQ", "Afb": "AFB",
+          "Usace": "USACE", "Navfac": "NAVFAC", "Fema": "FEMA", "Ihs": "IHS", "Nih": "NIH",
+          "Noaa": "NOAA", "Ocp": "OCP", "Csa": "CSA", "Usda-Fs": "USDA-FS", "Dept": "Dept.",
+          "Svcs": "Services", "Div": "Division"}
+
+
+def nombre_oficina(texto: str) -> str:
+    """'STATE, DEPARTMENT OF' -> 'Department of State'; mayúsculas razonables."""
+    t = texto.strip()
+    for sufijo in (", DEPARTMENT OF THE", ", DEPARTMENT OF"):
+        if t.upper().endswith(sufijo):
+            t = sufijo[2:] + " " + t[: -len(sufijo)]
+            break
+    palabras = []
+    for i, p in enumerate(t.title().split()):
+        limpio = p.strip("(),")
+        if limpio in SIGLAS:
+            p = p.replace(limpio, SIGLAS[limpio])
+        elif i > 0 and limpio in PALABRAS_MENORES:
+            p = p.lower()
+        palabras.append(p)
+    return " ".join(palabras)
+
+
 def agencia(a: dict) -> str:
     ruta = a.get("fullParentPathName") or ""
-    partes = [x.strip().title() for x in ruta.split(".") if x.strip()]
+    partes = [nombre_oficina(x) for x in ruta.split(".") if x.strip()]
     if not partes:
         return "No indicada"
     return partes[0] if len(partes) == 1 else f"{partes[0]} ({partes[-1]})"

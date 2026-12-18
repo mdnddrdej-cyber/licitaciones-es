@@ -34,9 +34,13 @@ class Pruebas(unittest.TestCase):
         self.assertEqual(r["tipo"], "Pedido de ofertas")
         self.assertEqual(r["reserva"], "Solo pequeñas empresas")
         self.assertEqual(r["lugar"], "Houston, TX")
-        self.assertEqual(r["agencia"], "Veterans Affairs, Department Of (Network Contract Office 16)")
+        self.assertEqual(r["agencia"], "Department of Veterans Affairs (Network Contract Office 16)")
         self.assertEqual(r["limite"], "22 de diciembre de 2026")
         self.assertEqual(r["dias"], 4)
+
+    def test_nombre_oficina(self):
+        self.assertEqual(L.nombre_oficina("INTERIOR, DEPARTMENT OF THE"), "Department of the Interior")
+        self.assertEqual(L.nombre_oficina("US EMBASSY BOGOTA"), "US Embassy Bogota")
 
     def test_sin_reserva_es_abierta(self):
         a = L.limpiar([dict(EJEMPLO[1])], HOY)[0]
